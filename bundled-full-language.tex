@@ -93,7 +93,7 @@ rigid colouring function collapses the weak universal $\forall x\Dia$ into a
 genuine universal, making every domain-traversing fragment (including $\EB$ and
 $\LBF$) undecidable over both semantics under the standard closed convention. A
 single criterion organizes all three axes: a feature bites exactly when the
-fragment is \emph{dangerous} (can express $\forall x\exists y\Box$) \emph{and}
+fragment lacks the FMP (can express $\forall x\exists y\Box$) \emph{and}
 the feature is not defeated by domain-hiding or rigidity. A bundled bisimulation
 explains, as one limitative theorem, why the domain is never the undecidability-
 carrying dimension. We close with a frame generalization.
@@ -155,7 +155,7 @@ stays decidable (Theorem~\ref{thm:T3}).
 under the closed convention $\EB{+}\mathrm{fn}$ and $\LBF{+}\mathrm{fn}$ are
 undecidable over both semantics (Theorem~\ref{thm:fun-undec}).
 \end{itemize}
-Section~\ref{sec:unified} gives the master map and the danger ordering
+Section~\ref{sec:unified} gives the master map and the strength ordering
 $\text{constants}\prec\text{equality}\prec\text{functions}$;
 Section~\ref{sec:gridfree} explains, via a bundled bisimulation, why the domain
 is never the second dimension; Section~\ref{sec:frames} lifts the results to
@@ -164,10 +164,10 @@ stronger frames.
 \subsection{The organizing thesis}\label{sec:intro-thesis}
 Undecidability is always the ability to assemble \emph{two coherent infinite
 dimensions} (the axes of a tiling grid). The domain is the first for free; a
-language feature must supply the second. A fragment is \emph{dangerous} if it
-can express the same-world pattern $\forall x\,\exists y\,\Box$ (equivalently, it
-lacks the FMP). But danger is necessary, not sufficient: the feature must also
-survive the fragment's defences.
+language feature must supply the second. A fragment supplies the first exactly
+when it can express the same-world pattern $\forall x\,\exists y\,\Box$ ---
+equivalently, when it lacks the FMP. But that is necessary, not sufficient: the
+feature must also survive the fragment's defences.
 \[
 \underbrace{\text{constants}}_{\text{supply nothing}}\ \prec\
 \underbrace{\text{equality}}_{\substack{\text{supply functionality}+\text{confluence,}\\\text{but only where nothing can hide (}\CD\text{)}}}\ \prec\
@@ -245,15 +245,12 @@ decidable in Section~\ref{sec:cd-baseline}). \textup{(c)}
 $\EB$ is decidable over both, and the two semantics collapse for $\EB$.
 \end{theorem}
 
-\begin{definition}[Dangerous fragment]\label{def:dangerous}
-$\Lang{C}$ is \emph{dangerous} if it can express the same-world pattern
-$\forall x\,\exists y\,\Box\,\alpha$.
-\end{definition}
 \begin{proposition}[FMP criterion, after ML23]\label{prop:criterion}
-$\Lang{C}$ is dangerous iff it lacks the FMP, iff $\EB\in C$ and
+$\Lang{C}$ lacks the FMP iff it can express the same-world pattern
+$\forall x\,\exists y\,\Box\,\alpha$, iff $\EB\in C$ and
 $\{\BAo,\BEo\}\cap C\neq\varnothing$ (modulo the Barcan relativity of
-Section~\ref{sec:eq-criterion}). Note $\EBBE$ \emph{is} dangerous, yet decidable
-(JP): danger does not imply undecidability.
+Section~\ref{sec:eq-criterion}). Note $\EBBE$ lacks the FMP yet is decidable
+(JP): lacking the FMP does not imply undecidability.
 \end{proposition}
 \status{PROVEN (recalled). The last sentence is the hinge of the whole equality story.}
 
@@ -356,17 +353,17 @@ without equality --- is tame.
 \section{Equality is domain-sensitive}\label{sec:eq}
 %=======================================================================
 
-\subsection{The criterion: danger \emph{and} no hiding}\label{sec:eq-criterion}
+\subsection{The criterion: no FMP \emph{and} no hiding}\label{sec:eq-criterion}
 Equality introduces no quantifier or modality; it only asserts cross-world
 identity of existing elements. So it can weaponize a fragment only if the
-fragment is already dangerous \emph{and} the model cannot escape the equality
+fragment already lacks the FMP \emph{and} the model cannot escape the equality
 constraints. The second condition is domain-dependent.
 
 \begin{proposition}[Barcan relativity]\label{prop:barcan}
 Over $\CD$: $\forall x\Box\varphi\to\Box\forall x\varphi$ is valid ($\AB$
 promotes to $\BAo$) and $\Box\exists x$ witnesses in the fixed $D$ (so $\BEo$
 loses the FMP). Over both semantics $\Box\exists x\varphi\to\exists x\Box\varphi$
-fails, so $\EB$ stays non-dangerous.
+fails, so $\EB$ retains the FMP.
 \end{proposition}
 \status{PROVEN (Barcan calculus).}
 
@@ -420,7 +417,7 @@ $\CD$-satisfiable iff $\mathcal T$ tiles $\Nat^2$, which is undecidable (the dom
 problem). Equality is load-bearing exactly at functionality and confluence, which
 pure $\BEo$ cannot express.
 \end{proof}
-\status{SKETCH. The positive result of the equality axis; the encoding is pure $\BEo{+}{\eq}$ and immune to the hiding of Prop.~\ref{prop:hiding} precisely because $\CD$ fixes the domain. Closing it settles two open baseline cells. Full reduction written and machine-checked (gadgets $\equiv$ their FO meaning over $\CD$; the equality-free functionality gadget is vacuous, so equality is load-bearing): \texttt{BE-CD-T2-reduction.md}. The FO tiling reduction is airtight; the one non-routine ingredient is the rigidity scaffolding, which follows ML23's tiling encoding for the dangerous fragments. A simplification over the earlier idea: injectivity and a predecessor-free origin are unnecessary.}
+\status{SKETCH. The positive result of the equality axis; the encoding is pure $\BEo{+}{\eq}$ and immune to the hiding of Prop.~\ref{prop:hiding} precisely because $\CD$ fixes the domain. Closing it settles two open baseline cells. Full reduction written and machine-checked (gadgets $\equiv$ their FO meaning over $\CD$; the equality-free functionality gadget is vacuous, so equality is load-bearing): \texttt{BE-CD-T2-reduction.md}. The FO tiling reduction is airtight; the one non-routine ingredient is the rigidity scaffolding, which follows ML23's tiling encoding for its undecidable fragments. A simplification over the earlier idea: injectivity and a predecessor-free origin are unnecessary.}
 
 \subsection{Increasing domains: equality is hidable, $\EBBE{+}{\eq}$ decidable}\label{sec:id-dec}
 Over increasing domains the hiding of Proposition~\ref{prop:hiding} is not an
@@ -466,25 +463,25 @@ openness.
 
 \subsection{Finite-model-property fragments}\label{sec:T3}
 \begin{theorem}[Equality preserves decidability on the FMP side]\label{thm:T3}
-If $\Lang{C}$ is non-dangerous then $\Lang{C}{+}{\eq}{+}\mathrm{c}$ preserves the
+If $\Lang{C}$ has the FMP then $\Lang{C}{+}{\eq}{+}\mathrm{c}$ preserves the
 finite model property and is decidable, over both semantics; in particular
 $\ABEB{+}{\eq},\BABE{+}{\eq},\ABBABE{+}{\eq},\LBF{+}{\eq}$ over $\ID$ and
 $\EB{+}{\eq}$ over both.
 \end{theorem}
 \begin{lemma}[Bounded distinctness]\label{lem:bounded-dist}
-A non-dangerous $\Lang{C}$ with equality forces at most $O(|\varphi|)$
+A $\Lang{C}$ with the FMP and equality forces at most $O(|\varphi|)$
 pairwise-distinct witnesses at any locus.
 \end{lemma}
 \begin{proof}[Proof idea]
 Forcing unbounded distinctness needs a same-world universal applied to a
-same-world existential witness --- the dangerous pattern $\forall x\exists
+same-world existential witness --- the same-world pattern $\forall x\exists
 y\Box$, absent by hypothesis.
 \end{proof}
 \status{PROVEN (idea); machine-checked that $\EB{+}{\eq},\ABEB{+}{\eq}$ cannot force infinity (\texttt{verification/}).}
 \begin{proof}[Proof sketch of Theorem~\ref{thm:T3}]
 The point is that \emph{equality is extra atoms, not extra quantifiers}, so it
 does not inflate ML23's domain bound. Concretely: ML23's terminating tableau for
-a non-dangerous $\Lang{C}$ bounds the domain by counting $1$-\emph{types}
+a $\Lang{C}$ with the FMP bounds the domain by counting $1$-\emph{types}
 (Lemma~5.7: the witness count is $l\le 2^{|\Gamma'|}$, where a type is a subset
 of the subformula closure $C(\alpha)$). An equality atom $x\eq y$ of $\theta$ is
 an \emph{ordinary subformula}, hence already inside $C(\alpha)$; so the type
@@ -498,7 +495,7 @@ quotient model, with equality atoms interpreted by $\approx$ and the increasing
 domains monotone under the (rigid) quotient. Thus the FMP is preserved and
 $\Lang{C}{+}{\eq}$ is decidable.
 \end{proof}
-\status{SKETCH --- argument in hand. The no-blow-up step is verified directly against ML23 Lemma~5.7 (equality atoms are already counted in the subformula closure; the $(\forall\exists\Dia)$ witness bound is unchanged). The full argument is written out (\texttt{BE-T3-fmp-preservation.md}): bounded distinctness (Lemma~\ref{lem:bounded-dist}, machine-backed), the zero-inflation check against ML23's Lemma~5.7 (equality enlarges the finite type space only additively and adds no witness-breeding quantifier), the $(=)/(\neq)$ rules as congruence/apartness on the already-bounded variable set, the finite quotient model, and the $\ABEB{+}{\eq}$ case (its $\forall x\Box,\exists x\Box$ cannot form a same-world $\forall\exists$, so it stays non-dangerous; machine-confirmed it cannot force infinity). What remains is routine: the per-operator quotient-model truth lemma, and a one-line lemma (shared with Theorem~\ref{thm:id-dec}) that congruence closure on a bounded variable set introduces no new variable. This is the lowest-risk of the paper's decidability results, since it never leaves ML23's finite-model tableau.}
+\status{SKETCH --- argument in hand. The no-blow-up step is verified directly against ML23 Lemma~5.7 (equality atoms are already counted in the subformula closure; the $(\forall\exists\Dia)$ witness bound is unchanged). The full argument is written out (\texttt{BE-T3-fmp-preservation.md}): bounded distinctness (Lemma~\ref{lem:bounded-dist}, machine-backed), the zero-inflation check against ML23's Lemma~5.7 (equality enlarges the finite type space only additively and adds no witness-breeding quantifier), the $(=)/(\neq)$ rules as congruence/apartness on the already-bounded variable set, the finite quotient model, and the $\ABEB{+}{\eq}$ case (its $\forall x\Box,\exists x\Box$ cannot form a same-world $\forall\exists$, so it keeps the FMP; machine-confirmed it cannot force infinity). What remains is routine: the per-operator quotient-model truth lemma, and a one-line lemma (shared with Theorem~\ref{thm:id-dec}) that congruence closure on a bounded variable set introduces no new variable. This is the lowest-risk of the paper's decidability results, since it never leaves ML23's finite-model tableau.}
 
 \subsection{The equality map: two flips, both over $\CD$}\label{sec:eq-map}
 \begin{corollary}\label{cor:eq-map}
@@ -507,7 +504,7 @@ equality changes the baseline map in exactly two cells, both over constant
 domains and both to undecidable: $\BEo/\CD$ and $\EBBE/\CD$. Over increasing
 domains the map is unchanged; constants change nothing. Equivalently:
 $\Lang{C}{+}{\eq}$ is undecidable beyond the baseline iff $\mathcal D=\CD$ and
-$\Lang{C}$ is dangerous.
+$\Lang{C}$ lacks the FMP.
 \end{corollary}
 \status{The clean statement of the axis: \emph{equality bites over $\CD$, not over $\ID$}.}
 
@@ -563,13 +560,13 @@ A single unary function encodes no $2$D grid; two unary (or one binary) suffice.
 %=======================================================================
 \section{The unified picture}\label{sec:unified}
 %=======================================================================
-\subsection{The danger ordering}
+\subsection{The strength ordering}
 \[
 \underbrace{\text{constants}}_{\text{map unchanged}}\ \prec\
 \underbrace{\text{equality}}_{\text{flips 2 cells, both }\CD}\ \prec\
 \underbrace{\text{functions}}_{\text{undecidable everywhere}}.
 \]
-A feature bites iff the fragment is dangerous \emph{and} the feature is not
+A feature bites iff the fragment lacks the FMP \emph{and} the feature is not
 defeated: constants supply nothing (neutralized three ways,
 Remark~\ref{rem:const-robust}); equality is defeated by domain-hiding over $\ID$
 but not $\CD$; functions defeat the rigidity barrier outright.
@@ -698,7 +695,7 @@ domains (cf.\ Yang~\cite{Yang2025}); since equality bites over $\CD$
 (Theorem~\ref{thm:cd-undec}) but not $\ID$ (Theorem~\ref{thm:id-dec}), a
 \emph{symmetric} frame may make $\EBBE{+}{\eq}$ undecidable even though it is
 decidable over $K$. \emph{(ii)} Transitivity supplies an infinite-depth second
-dimension, so even $\EB$-style fragments may become dangerous over $K4/S4$;
+dimension, so even $\EB$-style fragments may lose the FMP over $K4/S4$;
 Wang's $\EB/S5$ undecidability~\cite{LPR2023,WangXun2023} is the extreme of (i).
 \end{remark}
 \status{SKETCH/OPEN. Channel (i): \emph{frame symmetry}, not equality alone, reopens $\EBBE$. The full map over $K4,S4$ and linear frames is open.}
