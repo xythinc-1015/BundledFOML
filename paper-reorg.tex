@@ -1,0 +1,908 @@
+%=======================================================================
+%  DRAFT — reorganized Preliminaries (standalone, review copy).
+%  Meant to slot into bundled-full-language.tex as Section 2.
+%=======================================================================
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=teal}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{convention}[theorem]{Convention}
+
+\newcommand{\Dia}{\Diamond}
+\newcommand{\AB}{\mathsf{AB}}\newcommand{\EB}{\mathsf{EB}}
+\newcommand{\BAo}{\mathsf{BA}}\newcommand{\BEo}{\mathsf{BE}}
+\newcommand{\LBF}{\mathsf{LBF}}
+\newcommand{\EBBE}{\mathsf{EBBE}}\newcommand{\EBBA}{\mathsf{EBBA}}
+\newcommand{\ABEB}{\mathsf{ABEB}}\newcommand{\BABE}{\mathsf{BABE}}
+\newcommand{\ABBABE}{\mathsf{ABBABE}}\newcommand{\ABEBBE}{\mathsf{ABEBBE}}
+\newcommand{\Lang}[1]{\mathcal{L}_{#1}}
+\newcommand{\ID}{\mathrm{ID}}\newcommand{\CD}{\mathrm{CD}}
+\newcommand{\eq}{\mathbin{=}}\newcommand{\Nat}{\mathbb{N}}
+\newcommand{\dom}{\delta}\newcommand{\Ex}{\mathsf{E}}
+\newcommand{\fv}{\mathrm{FV}}\newcommand{\ar}{\mathrm{ar}}
+\newcommand{\Var}{\mathsf{Var}}\newcommand{\Pred}{\mathsf{Pred}}
+\newcommand{\Con}{\mathsf{Con}}\newcommand{\Fun}{\mathsf{Fun}}
+\newcommand{\dbl}[1]{\mathsf{#1}}
+\newcommand{\Hcp}{\mathrm{Hcp}}
+\newcommand{\Vcp}{\mathrm{Vcp}}
+\newcommand{\funcH}{\mathsf{funcH}}
+\newcommand{\funcV}{\mathsf{funcV}}
+\newcommand{\hatLam}{\hat{\Lambda}}
+\newcommand{\OnlyT}{\mathrm{OnlyT}}
+\newcommand{\col}{\mathrm{col}}
+
+\title{\textbf{Bundled Fragments of First-Order Modal Logic\\ with the Full First-Order Language}\\[3pt]
+\large Constants, Equality, and Function Symbols}
+\author{[authors]}
+\date{Working draft --- \today}
+
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Liu, Padmanabha and Ramanujam mapped the decidability of the \emph{bundled
+fragments} of first-order modal logic --- those in which every quantifier occurs
+glued to a modality --- over a purely relational signature, leaving two
+constant-domain cells open. We complete that map in two ways. First we settle the
+open cells: over constant domains $\BEo$ and $\EBBE$ are decidable, by a
+run-quasimodel over \emph{bounded-tuple} types whose finiteness survives the
+fragments' non-monodicity because bundling forces a separation property. Second we
+enrich the language to the full first-order signature and find three sharply
+different behaviours. \emph{Constants} are inert: decidability is preserved
+everywhere. \emph{Equality is domain-sensitive}: undecidable over constant
+domains, where it pins a tiling grid, but decidable over increasing domains, where
+the grid can hide --- reversing the natural expectation that equality should
+reopen the increasing-domain $\EBBE$ cell just closed by Joshi and Padmanabha.
+\emph{Function symbols} are a sledgehammer: undecidable everywhere under the
+closed convention. A single criterion --- a feature bites iff the fragment lacks
+the finite model property \emph{and} the feature is not defeated by domain-hiding
+or rigidity --- organizes all three axes, and a bundled bisimulation turns it into
+a limitative theorem: the domain is never the undecidability-carrying dimension of
+a bundled fragment. We close with a frame generalization.
+\end{abstract}
+
+\tableofcontents
+
+%=======================================================================
+\section{Introduction}\label{sec:intro}
+%=======================================================================
+First-order modal logic (FOML) is undecidable, indeed not even recursively
+axiomatizable, in very weak settings. The \emph{bundled fragments} regain
+decidability by a syntactic discipline: a quantifier may be used only glued to a
+modality, in one of the four \emph{bundles} $\forall x\Box,\exists x\Box,
+\Box\forall x,\Box\exists x$. Liu, Padmanabha and Ramanujam~\cite{LPR2023}
+(\textbf{ML23}), building on~\cite{PadmanabhaRW2018}, classified these fragments
+over the purely relational signature, and Joshi and Padmanabha~\cite{JP2025}
+(\textbf{JP}) closed the one increasing-domain case they had left open. Two
+constant-domain cells --- $\BEo$ and $\EBBE$, which lack the finite model property
+--- remained open. Section~\ref{sec:prelim} recalls this baseline precisely.
+
+\subsection{Contributions}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{The constant-domain baseline (Section~\ref{sec:cd-baseline}).} We
+prove $\BEo/\CD$ and $\EBBE/\CD$ decidable, settling the two open cells. The
+fragments are non-monodic, so the monodic decidability of Wolter and
+Zakharyaschev does not apply; the tool is a run-quasimodel over bounded-tuple
+types, kept finite by a separation property of the bundles (Lemma~\ref{lem:sep}).
+\item \textbf{Constants (Section~\ref{sec:const})} preserve decidability of every
+bundled fragment, and are neutralized three separate ways
+(Remark~\ref{rem:const-robust}).
+\item \textbf{Equality (Section~\ref{sec:eq}) is domain-sensitive.} Over $\CD$ it
+makes $\BEo$ and $\EBBE$ undecidable (Theorem~\ref{thm:cd-undec}); over $\ID$ it
+changes nothing (Theorems~\ref{thm:id-dec},~\ref{thm:T3}). The dividing line is
+domain-hiding.
+\item \textbf{Functions (Section~\ref{sec:fun})} are undecidable everywhere under
+the closed convention (Theorem~\ref{thm:fun-undec}).
+\item \textbf{A limitative theorem (Section~\ref{sec:gridfree}).} A bundled
+bisimulation shows no bundled fragment can define a grid on its domain, uniformly
+explaining why the constant-domain baseline is decidable and why the standard
+undecidability reductions fail.
+\end{itemize}
+Section~\ref{sec:unified} assembles the master map and the strength ordering
+$\text{constants}\prec\text{equality}\prec\text{functions}$;
+Section~\ref{sec:frames} lifts the results to stronger frames.
+
+\subsection{The organizing thesis}\label{sec:intro-thesis}
+Undecidability is the ability to assemble \emph{two coherent infinite dimensions}
+--- the axes of a tiling grid. The domain is the first for free; a language
+feature must supply the second. A fragment can supply the first exactly when it
+can express the same-world pattern $\forall x\,\exists y\,\Box$, equivalently when
+it lacks the finite model property (Proposition~\ref{prop:criterion}); but this is
+necessary, not sufficient, for undecidability, because the feature must also
+survive the fragment's defences. Constants supply nothing; equality supplies
+functionality and confluence, but only where nothing can hide (constant domains);
+functions supply rigid successors and colouring outright. That the domain
+\emph{itself} never supplies the second dimension is the content of
+Section~\ref{sec:gridfree}.
+
+%=======================================================================
+\section{Preliminaries}\label{sec:prelim}
+%=======================================================================
+We recall first-order modal logic and the \emph{bundled} fragments, fix the
+signature extensions studied in this paper, and record the structural notion --- the \emph{finite model property} --- that
+organizes the results. Section~\ref{sec:prior} states the prior classification of the
+bundled fragments over the purely relational language, which is our point of
+departure.
+
+\subsection{Syntax}\label{sec:syntax}
+Fix a countable \emph{vocabulary} $\tau=(\Pred,\Con,\Fun)$ of predicate symbols
+(each with an arity $\ar(P)\ge 1$), constant symbols, and function symbols (each
+with an arity $\ge 1$), together with a countable set $\Var$ of individual
+variables. \emph{Terms} are given by $t::= x \mid c \mid f(t_1,\dots,t_{\ar(f)})$
+for $x\in\Var$, $c\in\Con$, $f\in\Fun$. The \emph{relational} vocabulary has
+$\Con=\Fun=\varnothing$, so its only terms are variables; unless an extension is
+explicitly in play, formulas are over the relational vocabulary.
+
+Full first-order modal logic (\textsc{FOML}) has formulas
+\[
+\varphi ::= P(t_1,\dots,t_{\ar(P)}) \mid t_1\eq t_2 \mid \neg\varphi \mid
+\varphi\wedge\varphi \mid \exists x\,\varphi \mid \Box\varphi,
+\]
+with $\vee,\to,\forall x,\Dia$ defined as usual ($\Dia=\neg\Box\neg$,
+$\forall x=\neg\exists x\neg$). We include equality $\eq$ only when working in the
+equality language.
+
+\paragraph{Bundled operators.}
+The bundled fragments arise by forbidding quantifiers and modalities to occur
+independently: every quantifier must be glued to an adjacent modality. There are
+four such \emph{bundles} and their De Morgan duals:
+\[
+\begin{array}{llll}
+\AB=\forall x\,\Box, & \EB=\exists x\,\Box, & \BAo=\Box\,\forall x, & \BEo=\Box\,\exists x,\\[2pt]
+\text{dual }\exists x\,\Dia, & \text{dual }\forall x\,\Dia, & \text{dual }\Dia\,\exists x, & \text{dual }\Dia\,\forall x.
+\end{array}
+\]
+For $C\subseteq\{\AB,\EB,\BAo,\BEo\}$, the \emph{bundled fragment} $\Lang{C}$ is
+generated by
+\[
+\varphi ::= P(\bar x)\mid \neg\varphi \mid \varphi\wedge\varphi \mid \Box\varphi
+\mid \Theta x\,\varphi \quad(\Theta\in C),
+\]
+where $\Theta x$ ranges over the bundles in $C$ (and their duals, obtained by
+negation). Bare $\Box$ (hence $\Dia$) is always available. We name a fragment by
+concatenating its bundle names in the fixed order $\AB\!>\!\EB\!>\!\BAo\!>\!\BEo$;
+thus $\EBBE=\Lang{\{\EB,\BEo\}}$, $\ABEB=\Lang{\{\AB,\EB\}}$, and so on. The
+\emph{loosely bundled fragment} $\LBF$ relaxes each bundle to a block of
+like quantifiers glued to one modality --- $\forall\bar x\,\Box$,
+$\exists\bar x\,\Box$, $\Box\forall\bar x$, $\Box\exists\bar x$ --- and is the
+largest bundled fragment known to be decidable over increasing
+domains~\cite{LPR2023}.
+
+\paragraph{Free variables and cleanliness.}
+$\fv(\varphi)$ is defined as usual; a bundle $\Theta x$ binds $x$ in its scope.
+A formula is \emph{clean} if no variable is bound twice and no variable occurs
+both free and bound; every formula has a clean variant obtained by renaming, and
+we assume all formulas clean~\cite{JP2025}. We write $q(\varphi)$ for the
+\emph{quantifier-nesting depth} of $\varphi$.
+
+\begin{remark}[The fragments are not monodic]\label{rem:monodic}
+A formula is \emph{monodic} if every subformula in the scope of a modality has at
+most one free variable~\cite{WZ2001,HWZ2000}. The bundled fragments are
+\emph{not} monodic, and indeed are orthogonal to the monodic fragment: nesting
+bundles places unboundedly many free variables under a modality, as in the
+pure-$\BEo$ formula
+$\Box\exists x_1\,\Box\exists x_2\cdots\Box\exists x_k\,\Box\,P(x_1,\dots,x_k)$,
+whose innermost $\Box$ scopes over an atom with $k$ free variables. Consequently
+the decidability of the monodic fragment~\cite{WZ2001} does not apply to them.
+\end{remark}
+
+\subsection{Semantics}\label{sec:sem}
+An \emph{augmented frame} is $\mathfrak F=(W,R,D,\dom)$ with $W$ a non-empty set
+of worlds, $R\subseteq W\times W$, $D$ a non-empty domain, and
+$\dom:W\to\mathcal P(D)\setminus\{\varnothing\}$ assigning each world a local
+domain. It has \emph{increasing domains} ($\ID$) if $wRv$ implies
+$\dom(w)\subseteq\dom(v)$, and \emph{constant domains} ($\CD$) if $\dom(w)=D$ for
+all $w$. A \emph{model} $\mathcal M=(\mathfrak F,\rho)$ adds an interpretation
+$\rho(w,P)\subseteq D^{\ar(P)}$ for each world $w$ and predicate $P$ (extended to
+constants and functions in the respective languages, per
+Convention~\ref{conv:ext}).
+
+An \emph{assignment} is a map $g:\Var\to D$; it is \emph{relevant at $w$} if
+$g(x)\in\dom(w)$ for every $x$. Write $g[x\mapsto d]$ for the update. Satisfaction
+$\mathcal M,w,g\models\varphi$ (for $g$ relevant at $w$) is defined by
+\[
+\begin{array}{ll}
+\mathcal M,w,g\models P(\bar x) & \text{iff } (g(x_1),\dots)\in\rho(w,P),\\
+\mathcal M,w,g\models \neg\varphi,\ \varphi\wedge\psi & \text{as usual},\\
+\mathcal M,w,g\models \Box\varphi & \text{iff } \forall v\,(wRv\Rightarrow \mathcal M,v,g\models\varphi),
+\end{array}
+\]
+together with the four bundle clauses, which differ precisely in \emph{where the
+quantified element is drawn from}:
+\[
+\begin{array}{lll}
+(\AB) & \mathcal M,w,g\models\forall x\Box\varphi & \text{iff } \forall d\in\dom(w)\ \forall v\,(wRv\Rightarrow \mathcal M,v,g[x\mapsto d]\models\varphi);\\
+(\EB) & \mathcal M,w,g\models\exists x\Box\varphi & \text{iff } \exists d\in\dom(w)\ \forall v\,(wRv\Rightarrow \mathcal M,v,g[x\mapsto d]\models\varphi);\\
+(\BAo) & \mathcal M,w,g\models\Box\forall x\varphi & \text{iff } \forall v\,(wRv\Rightarrow \forall d\in\dom(v)\ \mathcal M,v,g[x\mapsto d]\models\varphi);\\
+(\BEo) & \mathcal M,w,g\models\Box\exists x\varphi & \text{iff } \forall v\,(wRv\Rightarrow \exists d\in\dom(v)\ \mathcal M,v,g[x\mapsto d]\models\varphi).
+\end{array}
+\]
+The duals follow by negation; e.g.\ $\Dia\forall x\varphi$ (dual of $\BEo$) holds
+iff \emph{some} successor $v$ has $\varphi$ true of \emph{all} $d\in\dom(v)$.
+
+\begin{remark}[Where the element comes from]\label{rem:elem}
+In $\AB,\EB$ the element is chosen from the \emph{current} world's domain
+$\dom(w)$ before passing the modality; in $\BAo,\BEo$ it is chosen from the
+\emph{successor}'s domain $\dom(v)$. Over $\CD$ the distinction vanishes
+($\dom(w)=\dom(v)=D$); over $\ID$ it is exactly what separates the ``$\exists$
+before $\Box$'' fragments from the ``$\exists$ after $\Box$'' ones, and underlies
+their different behaviour.
+\end{remark}
+
+A formula $\varphi$ is \emph{satisfiable over $\mathcal D\in\{\ID,\CD\}$} if
+$\mathcal M,w,g\models\varphi$ for some model $\mathcal M$ of the corresponding
+class, world $w$, and $g$ relevant at $w$; it is \emph{valid} if $\neg\varphi$ is
+not satisfiable. The \emph{satisfiability problem} for a fragment $L$ over
+$\mathcal D$ asks, given $\varphi\in L$, whether $\varphi$ is
+$\mathcal D$-satisfiable; ``decidable'' below always means this problem is.
+
+\paragraph{Signature extensions.}
+The three extensions studied in this paper are governed by the following
+conventions.
+\begin{convention}[Constants, equality, functions]\label{conv:ext}
+\emph{Constants.} A constant $c$ is \emph{rigid}: $c^{\mathcal M}\in D$ is one
+element, the same at every world. Over $\ID$ this requires a choice between
+\textup{(R)} demanding $c^{\mathcal M}\in\dom(w)$ at every world, and
+\textup{(F)} allowing $c^{\mathcal M}\notin\dom(w)$ and adding a primitive
+monotone existence predicate $\Ex$ ($\Ex$ persists along $R$), with atoms about a
+non-existent $c$ read by a free-logic convention. Over $\CD$ the two coincide.
+
+\emph{Equality.} $t_1\eq t_2$ is genuine identity, rigid across worlds for
+elements that exist.
+
+\emph{Functions.} A function symbol $f$ is rigid. Under the \emph{closed}
+convention $f^{\mathcal M}$ maps $\dom(w)$ into $\dom(w)$ at each world; under the
+\emph{leaky} convention $f^{\mathcal M}:D\to D$ is global. Default: closed.
+\end{convention}
+
+\subsection{The finite model property}\label{sec:fmp}
+The classification of the fragments turns on a single property~\cite{LPR2023}.
+
+\begin{definition}[FMP]\label{def:fmp}
+A fragment $L$ has the \emph{finite model property} (FMP) over $\mathcal D$ if
+there is a computable $f:\Nat\to\Nat$ such that every $\mathcal D$-satisfiable
+$\varphi\in L$ has a model with $|W|+|D|\le f(|\varphi|)$. As model-checking is
+decidable here, the FMP implies decidability of satisfiability.
+\end{definition}
+
+\begin{proposition}[Criterion for the FMP, \cite{LPR2023}]\label{prop:criterion}
+For a bundled fragment $\Lang{C}$ the following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item $\Lang{C}$ has the FMP;
+\item $\Lang{C}$ cannot express the \emph{same-world} pattern
+$\forall x\,\exists y\,\Box\,\alpha$ --- a universally quantified element each of
+which has an existential witness \emph{in the same world}, both before the
+modality;
+\item it is \emph{not} the case that $\EB\in C$ and $\{\BAo,\BEo\}\cap C\neq\varnothing$.
+\end{enumerate}
+The gluing constraint drives the equivalence: expressing same-world
+$\forall x\exists y$ requires an $\exists$ \emph{not} separated from the governing
+$\forall$ by a modality, which only $\EB$ \textup{(}$\exists$ before
+$\Box$\textup{)} together with $\BAo$ or $\BEo$ \textup{(}a leading
+$\Box$\textup{)} provides. Over $\CD$ the Barcan equivalences promote $\AB$ to
+$\BAo$ and let $\BEo$ witness in the fixed domain, so \textup{(iii)} is read up to
+that promotion.
+\end{proposition}
+
+Lacking the FMP is necessary but \emph{not} sufficient for undecidability: $\EBBE$
+lacks the FMP yet is decidable over $\ID$ (Theorem~\ref{thm:jp}). Intuitively,
+undecidability needs a \emph{second} coherent infinite dimension --- a grid
+diagonal, i.e.\ three quantifiers over a binary atom with no intervening modality
+--- which the bundling also blocks; the same-world $\forall x\exists y$ pattern
+supplies only the first.
+
+\subsection{The relational baseline: prior results}\label{sec:prior}
+Bundled fragments were introduced by Padmanabha, Ramanujam and
+Wang~\cite{PadmanabhaRW2018}, who already showed $\AB$ and $\BAo$ decidable over
+$\ID$ but undecidable over $\CD$ (already with a single unary predicate), and
+$\ABEB$ decidable over $\ID$. Liu, Padmanabha and Ramanujam~\cite{LPR2023}
+(\textbf{ML23}) gave the systematic classification, and Joshi and
+Padmanabha~\cite{JP2025} (\textbf{JP}) settled the one increasing-domain case
+ML23 left open. We summarize what is known over the relational language.
+
+\begin{theorem}[Single bundles]\label{thm:single}
+Over the relational language: $\EB$ is decidable over both $\ID$ and $\CD$
+\textup{(}PSpace-complete\textup{)}, and the two semantics agree on it
+\textup{\cite{WangY2017,LPR2023}}. Each of $\AB$ and $\BAo$ is decidable over
+$\ID$ but undecidable over $\CD$ \textup{\cite{PadmanabhaRW2018}}. $\BEo$ is
+decidable over $\ID$; over $\CD$ it lacks the FMP and its decidability was left
+open \textup{\cite{LPR2023}}.
+\end{theorem}
+
+\begin{theorem}[ML23 trichotomy and the increasing-domain dichotomy \cite{LPR2023}]\label{thm:ml23}
+Over increasing domains, every bundled fragment falls into exactly one of:
+\textup{(1)} it has the FMP, hence is decidable; \textup{(2)} it is undecidable;
+\textup{(3)} it lacks the FMP, its decidability being left open by ML23. Moreover $\Lang{C}$ is
+\emph{undecidable} over $\ID$ iff $C\supseteq\EBBA$ or $C\supseteq\ABEBBE$, where
+$\EBBA=\{\EB,\BAo\}$ and $\ABEBBE=\{\AB,\EB,\BEo\}$ are the two minimal
+undecidable combinations. The FMP fragments include $\ABEB,\BABE,\ABBABE$ and
+$\LBF$ \textup{(}each decidable, in $\mathrm{ExpSpace}$, with a
+$\mathrm{NExpTime}$ lower bound\textup{)}; the sole category-\textup{(3)} fragment
+is $\EBBE$.
+\end{theorem}
+
+\begin{theorem}[JP \cite{JP2025}]\label{thm:jp}
+$\EBBE$ is decidable over increasing domains \textup{(}in
+$2\mathrm{NExpTime}$\textup{)}, despite lacking the FMP, via a skolem-forest
+tableau. Hence over $\ID$ the classification is a clean dichotomy: $\Lang{C}$ is
+decidable iff $C\not\supseteq\EBBA$ and $C\not\supseteq\ABEBBE$.
+\end{theorem}
+
+Over constant domains the picture given by ML23 is only partial: $\Lang{C}$ is
+undecidable whenever $C\supseteq\AB$ or $C\supseteq\BAo$ (already for unary
+predicates), decidable when $C\subseteq\{\EB\}$, and the two fragments
+$\BEo$ and $\EBBE$ lack the FMP with decidability \emph{left open}. This is
+exactly the gap Table~\ref{tab:baseline} marks ``open''.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{l|cc}
+Fragment & increasing $\ID$ & constant $\CD$\\\hline
+$\EB$ & Dec & Dec\\
+$\AB$, $\BAo$ & Dec & Undec\\
+$\BEo$ & Dec & \emph{open} (no FMP)\\
+$\ABEB$, $\BABE$, $\ABBABE$, $\LBF$ & Dec (FMP) & Undec\\
+$\EBBE$ & Dec (JP; no FMP) & \emph{open} (no FMP)\\
+$\EBBA$, $\ABEBBE$, $\supseteq$ & Undec & Undec\\
+\end{tabular}
+\caption{The relational baseline (no constants, equality, or functions). ``Open''
+marks the two constant-domain cells ML23 leaves undecided; both are resolved in
+this paper.}\label{tab:baseline}
+\end{table}
+
+The intuition behind the boundary is uniform and guides the rest of the paper:
+undecidability requires expressing \emph{both} a same-world $\forall x\exists y$
+(a grid successor, present iff the fragment lacks the FMP) \emph{and} a same-world
+alternation of three quantifiers over a binary atom (a grid diagonal); the
+gluing discipline of the bundles forces a modality between successive quantifiers,
+which supplies the first but, on its own, never the second. The FMP fragments
+cannot even express the first; $\EBBE$ can express the first but not the second,
+whence it lacks the FMP yet stays decidable.
+
+
+%=======================================================================
+\section{The constant-domain baseline}\label{sec:cd-baseline}
+%=======================================================================
+We settle the two cells the relational baseline leaves open
+(Section~\ref{sec:prior}): over constant domains, $\BEo$ and $\EBBE$ are
+decidable. The fragments lack the FMP over $\CD$ --- ML23's witness $\varphi_3$
+forces an infinite domain --- so decidability cannot come from a finite model; and
+they are \emph{not} monodic (Remark~\ref{rem:monodic}), so the monodic
+decidability of Wolter and Zakharyaschev~\cite{WZ2001}, which does hold over
+constant domains, does not apply. The tool is instead a run-quasimodel whose types
+are \emph{bounded tuples}, and its finiteness rests on a single syntactic property
+of the bundles.
+
+\subsection{Separation}\label{sec:sep}
+\begin{lemma}[Separation]\label{lem:sep}
+In a bundled formula every quantifier is adjacent to a modality, so any two
+quantifier binders are separated by at least one modality. Consequently
+\textup{(a)} at most $q$ variables are free simultaneously, where $q$ is the
+quantifier-nesting depth; and \textup{(b)} no atom lies in the same-world joint
+scope of two $\Dia\forall$-binders: in $\Dia\forall x[\cdots\Dia\forall y\,\psi]$,
+$x$ is quantified at a world $v$ and $y$ at a \emph{successor} of $v$.
+\end{lemma}
+\begin{proof}
+Immediate from the grammar of Section~\ref{sec:syntax}: a bundle carries its own
+modality, so consecutive quantifiers along a path are modality-separated, and a
+formula of nesting depth $q$ has at most $q$ quantifiers in scope at any point.
+\end{proof}
+Part (b) is what blocks a grid over $\CD$: pinning a grid needs a same-world
+$\forall x\forall y$ over the successor relation, and Separation routes the two
+universals to different worlds, so each outer element may be served by its own
+private successor.
+
+\subsection{Bounded-tuple types and runs}\label{sec:runs}
+Fix $\theta\in\EBBE$. Three quantities are bounded by $\theta$: the nesting depth
+$q$ (Lemma~\ref{lem:sep}(a)), the predicate arity $n$, and the number of
+predicates. Hence the \emph{bounded-tuple type} of the $\le q$ simultaneously
+active elements --- which atoms hold among them at a world --- ranges over a
+finite set. This is the finiteness that survives non-monodicity: a monodic
+quasimodel~\cite{WZ2001,HWZ2000} tracks $1$-types, which do not capture
+$\Box P(x,y)$, whereas bounded-\emph{tuple} types do.
+
+A \emph{run-quasimodel} is a tree of worlds, each carrying a \emph{mosaic} --- a
+consistent record of which $\theta$-subformulas hold, as a function of the
+bounded-tuple type of the active elements --- together with a set of \emph{runs},
+threads assigning each domain element a bounded-tuple type across worlds, subject
+to local coherence for the Booleans, $\Box$, $\Dia$, and the two bundles, plus a
+\emph{run-fulfilment} condition (every demanded existential is realized on some
+run). Over constant domains an element exists at \emph{every} world and is
+quantified by \emph{every} $\Dia\forall x$; this is the burden JP's
+increasing-domain forest avoids, and the reason the constant-domain case was left
+open. JP's parameter-relative atoms are the right run-types: by Separation two
+witness variables never share an unguarded atom --- their relation is
+$\Box$-deferred to a successor --- so a one-variable-relative type suffices and no
+genuinely joint tuple type is required.
+
+\subsection{Decidability}\label{sec:cd-dec}
+\begin{theorem}[Constant-domain baseline]\label{thm:cd-baseline}
+$\BEo$ and $\EBBE$ are decidable over constant domains. This settles the two cells
+left open by ML23.
+\end{theorem}
+\begin{proof}[Proof outline]
+\emph{Finiteness.} By Section~\ref{sec:runs} the mosaics and run-types are drawn
+from finite sets and JP's ``two same-type ancestors, stop'' bounds the forest, so
+satisfiability reduces to non-emptiness of a finite run-quasimodel; this is
+decidable by the standard Wolter--Zakharyaschev elimination together with a
+K\"onig argument for run-fulfilment.
+
+\emph{Model existence.} Given a surviving quasimodel, build a model by unravelling
+to a tree and duplicating successors freely; both preserve
+$\BEo/\CD$-satisfaction, as it is invariant under the bundled bisimulation of
+Wang~\cite{WangLindstrom2024} extended to the $\Box\exists$ bundle, and constant
+domains keep the domain uniform. On the tree every existential-modal demand is
+routed to a private successor (Lemma~\ref{lem:sep}(b)), and the only uniform force
+$\Box\psi$ is conflict-free, so no world carries conflicting element-universals. A
+universal $\Dia\forall x\,\varphi$ whose body relates $x$ to an active parameter
+$p$ imposes a \emph{column} constraint --- $P(\cdot,p)$ for every element at its
+witness world --- recorded in the mosaic and, when columns conflict, routed to
+distinct successors. Populate the constant domain by run-saturation (no equality,
+so no counting is needed); the infinite chain forced by $\varphi_3$ is one
+non-closing run. The truth lemma is a per-operator induction, with the atom cases
+governed by the mosaic (active tuples and columns).
+\end{proof}
+
+\noindent\emph{Status.} The argument is written out across
+\texttt{BE-CD-quasimodel.md} (object and Separation), \texttt{BE-CD-truth-lemma.md}
+(the per-operator truth lemma) and \texttt{BE-CD-completeness-support.md}
+(soundness and K\"onig), with its non-trivial cases discharged on two
+machine-checked worked examples: $\varphi_3$, which forces an infinite domain
+(\texttt{verification/phi3\_reading.py}, \texttt{cd\_tiny.py}), and a finite
+$\varphi_2$ exercising column-routing (\texttt{example2.py}); Separation is
+machine-checked (\texttt{be\_cd\_separation.py}). The outline is complete, with no
+missing idea and every part matching an existing technique (JP's atoms; the
+Wolter--Zakharyaschev quasimodel), but it is not yet at referee-level formal
+detail, so we treat it as a sketch; as it settles an ML23 open problem it should
+be refereed at that standard before being treated as closed.
+
+\begin{remark}[Why decidable rather than undecidable]\label{rem:cd-corrob}
+Both standard undecidability engines are blocked by bundling, corroborating the
+positive result. The Kripke trick simulates a binary $Q(x,y)$ by the
+two-parameter $\Dia(P_1(x)\wedge P_2(y))$, an unpaired $\Dia$ that no bundle
+contains --- as Rybakov and Shkatov note~\cite[\S11.1.3]{RybakovShkatov2024},
+citing the bundled fragments as a setting where the trick fails; and the
+two-variable constant-domain reduction~\cite{WZ2001} uses free same-world
+quantifier blocks $\forall x\forall y\,\Box(\cdots)$, forbidden by
+Lemma~\ref{lem:sep}. Since $\BEo$ without equality can express neither a
+same-world $\forall\forall$ over a binary predicate nor a rigidification of one,
+neither engine transfers.
+\end{remark}
+
+%=======================================================================
+\section{Constants: the inert extension}\label{sec:const}
+%=======================================================================
+The mildest feature changes nothing.
+\begin{proposition}[Constants preserve decidability]\label{prop:const-inert}
+If $\Lang{C}$ is decidable over $\mathcal D\in\{\ID,\CD\}$, so is $\Lang{C}$ with
+$k$ rigid constants, with a blow-up bounded by some $f(k)$.
+\end{proposition}
+\begin{proof}[Proof idea]
+Rigid constants are absorbed as finitely many named elements: additional roots of
+the domain over $\CD$ (or over $\ID$ under reading (R) of
+Convention~\ref{conv:ext}), or a monotone unary existence mark $\Ex$ together with
+named elements under (F). Neither introduces a quantifier before a modality, so no
+decision procedure is disturbed.
+\end{proof}
+\begin{proposition}[Free constants break the $\EB$ collapse]\label{prop:const-E}
+Under reading (F), $\Dia\Ex(c)\wedge\neg\Ex(c)$ is $\ID$-satisfiable but not
+$\CD$-satisfiable. Thus free constants distinguish the two semantics for $\EB$,
+which the relational $\EB$ cannot (Theorem~\ref{thm:single}).
+\end{proposition}
+\begin{proof}
+Constant domains force $\Ex$ true everywhere; an increasing model can birth $c$ at
+a successor. Only $\Ex$ and $\Dia$ are used, not equality.
+\end{proof}
+\begin{remark}[Constants are neutralized three ways]\label{rem:const-robust}
+Inertness is robust across the natural constant variants, for three distinct
+reasons. \emph{Rigid} constants supply no \emph{identity}, so they cannot express
+the functionality or confluence a grid needs. \emph{Non-rigid} constants without
+equality cannot \emph{carry} their value across a modality: an atom reads the
+constant at the current world, and comparing $c$ at $w$ with $c$ at a successor
+would need $x\eq c$; without equality a non-rigid constant collapses to an
+ordinary $\Box\exists$ witness, which $\BEo$ already has. \emph{Non-rigid}
+constants with equality are blocked by bundling itself: exploiting the
+(un-hideable) constant needs to freeze $c$ at $w$ and compare across a
+$\Dia$-step, i.e.\ a free existential surviving a diamond, but $\exists x\Box$
+pins the constant forward and $\Box\exists x$ cannot reach the parent world.
+Hence only functions and equality-over-$\CD$ break the bundled fragments; every
+constant extension is tame.
+\end{remark}
+\noindent\emph{Status.} Machine-supported in \texttt{verification/const\_cd\_check.py}
+and \texttt{nrc\_probe.py}; details in \texttt{battle-map-const-equality.md}.
+
+%=======================================================================
+\section{Equality is domain-sensitive}\label{sec:eq}
+%=======================================================================
+We add equality to the relational bundled language. Equality introduces neither a
+quantifier nor a modality --- only atoms $t_1\eq t_2$ asserting cross-world
+identity of existing elements. So it can push a fragment past its baseline status
+only when two things hold at once: the fragment already \emph{lacks the FMP}
+(Proposition~\ref{prop:criterion}), and the model cannot \emph{escape} the
+equality constraints. The second condition is domain-dependent, and it is the
+whole story of this section: equality \emph{bites} over constant domains, where
+nothing can hide, and is \emph{harmless} over increasing domains, where the
+witness of a $\Dia\forall x$ can retreat into a small local domain.
+
+\subsection{The criterion: no FMP \emph{and} no hiding}\label{sec:eq-criterion}
+\begin{proposition}[Barcan relativity]\label{prop:barcan}
+Over $\CD$, $\forall x\Box\varphi\to\Box\forall x\varphi$ is valid, so $\AB$
+promotes to $\BAo$, and $\Box\exists x$ witnesses in the fixed domain $D$. Over
+both semantics $\Box\exists x\varphi\to\exists x\Box\varphi$ fails, so $\EB$ keeps
+the FMP.
+\end{proposition}
+
+The decisive phenomenon is that, over increasing domains, a $\Dia\forall x$ obeys
+only \emph{one} chosen successor and quantifies only that successor's local
+domain.
+
+\begin{proposition}[Domain-hiding]\label{prop:hiding}
+The natural $\EBBE{+}{\eq}$ encoding of the $\Nat^2$ domino problem is
+\emph{unsound} over increasing domains: there is a tile set that does not tile
+$\Nat^2$ yet a finite increasing-domain model satisfies the encoding; the same
+holds for the ``nested $+$ injective'' repair. Over constant domains the
+phenomenon disappears.
+\end{proposition}
+\begin{proof}[Proof, machine-verified]
+Each conjunct is a $\Dia\forall x$ sentence: it asserts the existence of
+\emph{one} successor $v$ and constrains only $\dom(v)$. A model can therefore
+witness totality at a successor whose domain carries an offending edge while
+witnessing tile-compatibility (or functionality) at a \emph{different} successor
+whose small domain excludes it. A search over the canonical increasing frame
+finds such finite counter-models even for the injective repair; over $\CD$ every
+$\dom(w)=D$, so $\Dia\forall x$ ranges over all of $D$ and no edge can hide.
+Verified by the checker in \texttt{verification/} (\texttt{ebbe-model-checker.py},
+\texttt{batch\_search*.py}).
+\end{proof}
+
+Thus over $\CD$, equality supplies the second tiling dimension (functionality and
+confluence, pinned by identity); over $\ID$ it cannot. The rest of the section
+turns each half into a theorem.
+
+\subsection{Constant domains: equality is undecidable}\label{sec:cd-undec}
+\begin{theorem}\label{thm:cd-undec}
+$\BEo{+}{\eq}$ is undecidable over constant domains; hence so is
+$\EBBE{+}{\eq}$. This settles, in the equality language, the two cells
+$\BEo/\CD,\EBBE/\CD$ that the relational baseline left open.
+\end{theorem}
+\begin{proof}[Proof]
+We reduce from the domino problem, which is undecidable: given tiles
+$\mathcal T$ with horizontal/vertical compatibilities $H_c,V_c$, decide whether
+$\mathcal T$ tiles $\Nat^2$. Over $\CD$, encode a right-successor $H$, an
+up-successor $V$, and monadic tile predicates $T_s$ by the $\BEo{+}{\eq}$ sentence
+$\Phi_{\mathcal T}=\rho\wedge\bigwedge$ of the following, all written with
+$\Dia\forall$ for universals and $\Box\exists$ for the successor witnesses:
+tile-partition ($\Dia\forall x[\bigvee_s T_sx\wedge\bigwedge_{s\neq t}
+\neg(T_sx\wedge T_tx)]$); totality of $H$ and $V$
+($\Dia\forall x\,\Box\exists y\,Hxy$, and likewise $V$); functionality
+$\funcH:=\Dia\forall x\Dia\forall u\Dia\forall u'[(Hxu\wedge Hxu')\to u\eq u']$
+and $\funcV$; confluence $\Dia\forall x\Dia\forall h\Dia\forall v\Dia\forall
+a\Dia\forall b[(Hxh\wedge Vxv\wedge Vha\wedge Hvb)\to a\eq b]$; and
+tile-compatibility $\Dia\forall x\Dia\forall y[Hxy\to\bigvee_{(s,t)\in
+H_c}(T_sx\wedge T_ty)]$ (and likewise $V$). The conjunct $\rho$ rigidifies
+$H,V,T_s$ ($\Dia\alpha\leftrightarrow\Box\alpha$ for each atom, as in ML23's
+no-FMP witness), so the $\Dia\forall$-chains read a fixed structure off the
+constant $D$ --- no hiding, by Proposition~\ref{prop:hiding}.
+
+If $\mathcal T$ tiles $\Nat^2$, the $\Nat^2$-grid (with $H,V$ the coordinate
+successors) is a constant-domain model of $\Phi_{\mathcal T}$. Conversely, from
+any model, functionality and equality make $H,V$ total functions on $D$ and
+confluence makes them commute; fixing $c_0\in D$ and setting $f(i,j):=$ the tile
+of $H^i(V^j(c_0))$ gives a well-defined tiling of $\Nat^2$ (well-defined because
+$H,V$ commute, valid by tile-compatibility). Hence $\Phi_{\mathcal T}$ is
+$\CD$-satisfiable iff $\mathcal T$ tiles $\Nat^2$. Note that no injectivity or
+predecessor-free origin is needed. Equality is load-bearing exactly at
+functionality and confluence, which pure $\BEo$ cannot express --- consistent with
+$\BEo/\CD$ being decidable without it (Section~\ref{sec:cd-baseline}).
+\end{proof}
+
+\noindent\emph{Status.} The first-order tiling reduction is complete and its
+gadgets are machine-checked (\texttt{verification/t2\_gadgets.py},
+\texttt{t2\_full.py}: functionality/confluence express their intended relations
+over $\CD$, and the equality-free functionality gadget is vacuous). The one
+non-routine ingredient is the rigidity scaffolding $\rho$, which follows ML23's
+tiling encoding for its undecidable fragments; details in
+\texttt{BE-CD-T2-reduction.md}.
+
+\subsection{Increasing domains: equality is decidable}\label{sec:id-dec}
+Over increasing domains, the hiding of Proposition~\ref{prop:hiding} is not an
+accident of one encoding: no bounded conjunction of $\Dia\forall$ sentences can
+force a global grid, because each is satisfiable at a small local domain. We turn
+this into a decision procedure by augmenting Joshi and Padmanabha's skolem-forest
+with equality. The key is that equality has \emph{bounded reach}.
+
+\begin{lemma}[Bounded reach of equality]\label{lem:reach}
+For clean $\theta\in\EBBE{+}{\eq}$, both variables of any equality atom $x\eq y$
+are bound by quantifiers within the $\le q$ ancestors of that atom, where $q$ is
+the quantifier-nesting depth. Hence along a skolem-forest branch, $x\eq y$ relates
+two nodes at distance $\le q$.
+\end{lemma}
+\begin{proof}
+An occurrence of $x\eq y$ has both variables free, hence both are bound by
+quantifier-ancestors of the occurrence; a clean formula has at most $q$ such
+ancestors on any path.
+\end{proof}
+
+\begin{theorem}\label{thm:id-dec}
+$\EBBE{+}{\eq}$ is decidable over increasing domains.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Refine each JP forest label from the atom $\Pi$ to
+$\hatLam=(\Pi,\sigma)$, where $\sigma$ is the $\approx/\perp$-signature (which
+pairs are forced equal / apart) over the bounded window of
+Lemma~\ref{lem:reach}; by that lemma $\sigma$ ranges over a finite set, so the
+label space is $2^{O(|\theta|^2)}$ and JP's ``two same-label ancestors, stop''
+argument bounds the forest as before --- the procedure is decidable. Add a
+$(=)$-rule (merge, with congruence closure) and a $(\neq)$-rule (record
+apartness), closing a branch on an $\approx/\perp$ clash. For soundness, read
+$\approx/\perp$ off a model; for completeness, JP's mimicking copies a same-label
+ancestor's subtree, and because $\hatLam$ carries the $\approx/\perp$-signature
+the copy is $\approx$-faithful, so the infinite limit's quotient $D/{\approx}$ is
+a well-defined model. Crucially the forced-infinite domain does not collapse: if
+equality tried to identify successive witnesses of an infinite chain, those
+witnesses are also forced apart (by the chain's irreflexive relation), so the
+$(\neq)$-rule closes the branch; by Lemma~\ref{lem:reach} equality never reaches
+across the chain to merge it globally.
+\end{proof}
+
+\noindent\emph{Status.} The procedure is written out
+(\texttt{BE-ID-T1prime-forest.md}); Lemma~\ref{lem:reach} is proven and
+machine-checked (\texttt{verification/t1prime\_reach.py}). This reverses the
+natural expectation that equality should reopen the increasing-domain $\EBBE$ cell
+just closed by JP; two items remain for a referee-level proof: the
+$\approx$-version of JP's extension lemma, and a one-line lemma that congruence
+closure does not widen the bounded window.
+
+\subsection{Finite-model-property fragments}\label{sec:T3}
+\begin{theorem}\label{thm:T3}
+If $\Lang{C}$ has the FMP, then $\Lang{C}{+}{\eq}{+}\mathrm{c}$ preserves the FMP,
+hence is decidable, over both semantics; in particular
+$\ABEB{+}{\eq},\BABE{+}{\eq},\ABBABE{+}{\eq},\LBF{+}{\eq}$ over $\ID$ and
+$\EB{+}{\eq}$ over both.
+\end{theorem}
+\begin{lemma}[Bounded distinctness]\label{lem:bounded-dist}
+An FMP fragment with equality forces at most $O(|\varphi|)$ pairwise-distinct
+witnesses at any locus.
+\end{lemma}
+\begin{proof}
+Forcing unbounded distinctness needs a same-world universal applied to a
+same-world existential witness --- the pattern $\forall x\exists y\Box$ that an
+FMP fragment cannot express (Proposition~\ref{prop:criterion}). Equality only
+asserts $=/\neq$ among the already-bounded variables; it introduces no new
+element.
+\end{proof}
+\begin{proof}[Proof sketch of Theorem~\ref{thm:T3}]
+Equality is extra atoms, not extra quantifiers, so it does not inflate ML23's
+domain bound: ML23's terminating tableau bounds the domain by counting types,
+where a type is a subset of the subformula closure $C(\alpha)$; an equality atom
+$x\eq y$ is an ordinary subformula, already inside $C(\alpha)$, so the witness
+bound is unchanged and the type space grows only additively. Add a $(=)$-rule
+(congruence closure) and a $(\neq)$-rule (apartness) on the already-bounded
+variable set; these introduce no new variable and only merge or keep apart up to
+Lemma~\ref{lem:bounded-dist}. The tableau still terminates with a bounded domain,
+and the open tableau yields a finite quotient model with equality interpreted by
+$\approx$. Thus the FMP is preserved.
+\end{proof}
+
+\noindent\emph{Status.} Written out in \texttt{BE-T3-fmp-preservation.md}, with
+the zero-inflation step checked against ML23's type-counting and
+Lemma~\ref{lem:bounded-dist} machine-supported
+(\texttt{verification/eb\_eq\_fmp.py}, \texttt{abeb\_eq\_fmp.py}). This is the
+lowest-risk decidability result here, as it never leaves ML23's finite-model
+tableau; what remains is the per-operator quotient-model truth lemma.
+
+\subsection{The equality map}\label{sec:eq-map}
+\begin{corollary}\label{cor:eq-map}
+Adding equality changes the relational map in exactly two cells, both over
+constant domains and both to undecidable: $\BEo/\CD$ and $\EBBE/\CD$
+(Theorem~\ref{thm:cd-undec}). Over increasing domains nothing changes
+(Theorems~\ref{thm:id-dec},~\ref{thm:T3}); constants change nothing. Equivalently,
+$\Lang{C}{+}{\eq}$ is undecidable beyond the baseline iff $\mathcal D=\CD$ and
+$\Lang{C}$ lacks the FMP.
+\end{corollary}
+\begin{center}\small
+\begin{tabular}{l|cc}
+Fragment & increasing $\ID$ & constant $\CD$\\\hline
+$\EB{+}{\eq}$ & Dec & Dec\\
+$\BEo{+}{\eq}$ & Dec & \textbf{Undec}\\
+$\ABEB{+}{\eq},\BABE{+}{\eq},\ABBABE{+}{\eq},\LBF{+}{\eq}$ & Dec & Undec$^{\dagger}$\\
+$\EBBE{+}{\eq}$ & Dec & \textbf{Undec}\\
+$\EBBA{+}{\eq},\ABEBBE{+}{\eq},\supseteq$ & Undec & Undec\\
+\end{tabular}
+\end{center}
+\noindent{\small $\dagger$: already undecidable over $\CD$ in the baseline
+($\supseteq\AB$ or $\BAo$). Boldface marks the two cells equality changes; both
+are over $\CD$, both from ``open'' to undecidable.}
+
+%=======================================================================
+\section{Functions: the full first-order language}\label{sec:fun}
+%=======================================================================
+Function symbols under the closed convention are a sledgehammer: even the mildest
+domain-traversing fragments become undecidable over both semantics.
+\begin{lemma}[Colouring collapses $\forall x\Dia$]\label{lem:col}
+With a rigid colouring $\col:D\to D$ and rigid tile constants
+$\tau_0,\dots,\tau_k$ encoding tiles by $\col(x)\eq\tau_i$, the tiling matrix is
+world-independent, and for rigid quantifier-free $M$,
+$\forall x\,\Dia\,M(x)\equiv(\exists\text{ successor})\wedge\forall
+x\!\in\!\dom(w)\,M(x)$. Thus even the weak universal $\forall x\Dia$ available to
+$\EB$ collapses to a genuine bounded universal.
+\end{lemma}
+\begin{proof}[Proof idea]
+Rigidity of $\col,h,v,\tau_i$ makes $M$ world-independent, so $\Dia M(x)\equiv
+M(x)\wedge(\exists\text{ successor})$. Functions supply the rigidity that the
+relational language lacks.
+\end{proof}
+\begin{theorem}\label{thm:fun-undec}
+Under the closed convention, $\EB$ and $\LBF$ over the full first-order signature
+(two unary successor functions, colouring, constants, equality) are undecidable
+over both $\ID$ and $\CD$.
+\end{theorem}
+\begin{proof}[Proof idea]
+Encode $\Nat^2$ tiling by the classical $\forall^*$ sentence over two commuting
+unary functions $h,v$ (with $h(v(x))\eq v(h(x))$ and tile-compatibility), so that
+$f(i,j):=$ the tile of $h^i(v^j(c))$ is a tiling exactly when the sentence is
+satisfiable. Under the closed convention each $\forall x$ ranges over
+$(\dom(w),h,v,\col)$, and Lemma~\ref{lem:col} delivers this universal even for
+$\EB$; two worlds and $\Dia\top$ suffice. Unlike the $\Dia\forall$ of the equality
+axis, functions make the matrix rigid and global, so the model cannot hide.
+\end{proof}
+\begin{proposition}[Leaky functions may be tame]\label{prop:fun-leaky}
+Under the leaky convention the reduction needs $\dom(w)$ closed under $h,v$ --- a
+same-domain $\forall x\exists z(z\eq h(x))$ that $\EB,\LBF$ cannot express --- so
+over $\ID$ with leaky functions they plausibly remain decidable.
+\end{proposition}
+\begin{proposition}[Two functions are needed]\label{prop:one-fun}
+A single unary function encodes no $2$D grid; two unary functions (or one binary)
+suffice.
+\end{proposition}
+\noindent\emph{Status.} Theorem~\ref{thm:fun-undec} is the paper's most robust
+undecidability result (a standard $\forall^*$-with-functions reduction); the
+colouring collapse of Lemma~\ref{lem:col} is what carries it down to $\EB$.
+Proposition~\ref{prop:fun-leaky} is a conjecture pinning the result to the closed
+convention. Details in \texttt{functions-full-FO-analysis.md}.
+
+%=======================================================================
+\section{Why bundling blocks undecidability: domain-grid freeness}\label{sec:gridfree}
+%=======================================================================
+The decidability of the constant-domain baseline and the failure of every
+standard undecidability reduction have a common, structural cause, which we
+isolate as a limitative theorem: \emph{a bundled fragment cannot use its domain as
+the second dimension of a grid}. The tool is a bisimulation tailored to the
+bundles; the notion for the $\exists x\Box$ bundle alone is due to Xun
+Wang~\cite{WangLindstrom2024,WangXun2023}, who proves its invariance and derives
+Lindstr\"om theorems, and our additions are the $\Box\exists x$ clause and the
+limitative use below.
+
+\begin{definition}[Bundled bisimulation]\label{def:bbisim}
+A \emph{bundled bisimulation} between models $\mathcal M,\mathcal M'$ is a relation
+$Z$ between configurations $(w,g)$ and $(w',g')$, with $g,g'$ assigning a common
+finite variable set, such that whenever $(w,g)\mathrel Z(w',g')$:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item[\textup{(atom)}] $g,g'$ verify the same atoms (and, over $\ID$, the same
+existence pattern);
+\item[\textup{($\Box$)}] every $R$-successor $v$ of $w$ has an $R'$-successor $v'$
+with $(v,g)\mathrel Z(v',g')$, and symmetrically;
+\item[\textup{($\EB$)}] for each $d\in\dom(w)$ some $d'\in\dom(w')$ makes every
+successor of $w$ match a successor of $w'$ under $g[x\mapsto d],g'[x\mapsto d']$,
+and symmetrically;
+\item[\textup{($\BEo$)}] every successor of $w$ has a successor of $w'$ whose local
+domain is $Z$-matched to it, and symmetrically.
+\end{itemize}
+$( \AB,\BAo)$ add the evident $\forall$-clauses; the (atom) and ($\EB$) clauses are
+Wang's $\exists\Box$-bisimulation.
+\end{definition}
+\begin{theorem}[Invariance]\label{thm:binv}
+Clean bundled formulas are preserved under bundled bisimulation.
+\end{theorem}
+\begin{theorem}[Domain-grid freeness]\label{thm:gridfree}
+No bundled sentence forces a domain grid: there is no bundled $\varphi$ such that
+every model of $\varphi$ carries two total, injective, confluent binary relations
+coding $\Nat^2$.
+\end{theorem}
+\begin{corollary}[The standard engines are blocked]\label{cor:engines}
+Over $K$, the two undecidability reductions of the neighbourhood fail on every
+bundled fragment: the Kripke trick needs an unpaired $\Dia$
+($\Dia(P_1x\wedge P_2y)$), absent from any bundle~\cite[\S11.1.3]{RybakovShkatov2024};
+and the two-variable constant-domain reduction~\cite{WZ2001} needs a same-world
+$\forall x\forall y\,\Box(\cdots)$, forbidden by Lemma~\ref{lem:sep}.
+\end{corollary}
+\begin{remark}[Scope]\label{rem:gridfree-scope}
+Bundling does \emph{not} imply decidability. Undecidability returns when the
+second dimension comes from outside the domain: from the \emph{frame} (the $S5$
+collapse revives Wang's $\EB/S5$ undecidability~\cite{PadmanabhaRW2018,WangY2017};
+transitivity supplies depth), or from a \emph{feature} restoring same-world
+$\forall\forall$ (equality over $\CD$, Theorem~\ref{thm:cd-undec}; functions,
+Theorem~\ref{thm:fun-undec}).
+\end{remark}
+\noindent\emph{Status.} Invariance of the $\exists\Box$ part is Wang's theorem;
+the $\Box\exists$ clause and the grid-freeness application (proved by collapsing a
+grid under successor-duplication, a bundled bisimulation) are ours and remain to
+be written at referee level.
+
+%=======================================================================
+\section{The unified picture}\label{sec:unified}
+%=======================================================================
+A feature bites iff the fragment lacks the FMP \emph{and} the feature is not
+defeated: constants supply nothing; equality is defeated by domain-hiding over
+$\ID$ but not $\CD$; functions defeat the rigidity barrier outright. This yields
+the strength ordering
+\[
+\underbrace{\text{constants}}_{\text{map unchanged}}\ \prec\
+\underbrace{\text{equality}}_{\text{flips 2 cells, both }\CD}\ \prec\
+\underbrace{\text{functions}}_{\text{undecidable everywhere}}.
+\]
+\begin{center}\small
+\begin{tabular}{l|cc|cc|cc}
+& \multicolumn{2}{c|}{$+\mathrm{const}$}
+& \multicolumn{2}{c|}{$+{\eq}$}
+& \multicolumn{2}{c}{$+\mathrm{fn}$ (closed)}\\
+Fragment & $\ID$ & $\CD$ & $\ID$ & $\CD$ & $\ID$ & $\CD$\\\hline
+$\EB$        & Dec & Dec & Dec & Dec & \textbf{Undec} & \textbf{Undec}\\
+$\LBF$/FMP   & Dec & Undec & Dec & Undec & \textbf{Undec} & Undec\\
+$\BEo$       & Dec & Dec & Dec & \textbf{Undec} & \textbf{Undec} & Undec\\
+$\EBBE$      & Dec & Dec & Dec & \textbf{Undec} & Undec & Undec\\
+$\EBBA,\ABEBBE,\supseteq$ & Undec & Undec & Undec & Undec & Undec & Undec\\
+\end{tabular}
+\end{center}
+The $\CD$ column of $+\mathrm{const}$ is decidable for $\BEo,\EBBE$ because the
+baseline itself is (Theorem~\ref{thm:cd-baseline}) and constants are inert;
+boldface marks the cells equality and functions change. Reading: \emph{constants
+inert, equality bites over $\CD$ only, functions flatten everything.} The
+decidable fragments are non-monodic, so the monodic and one-variable complexity
+bounds of~\cite{Hampson2018,HKKWWZ2003} do not transfer; the operative bound is
+JP's $2\mathrm{NExpTime}$ for $\EBBE/\ID$~\cite{JP2025}, and the constant-domain
+and equality procedures here are elementary but not optimized.
+
+%=======================================================================
+\section{Frame generalization}\label{sec:frames}
+%=======================================================================
+\begin{proposition}[Function undecidability is frame-monotone]\label{prop:fun-frames}
+Theorem~\ref{thm:fun-undec} uses two worlds and $\Dia\top$, so $\EB/\LBF$ with
+functions (closed) is undecidable over any frame class admitting a two-point
+model: reflexive, transitive, symmetric, $S5$, $KD45$.
+\end{proposition}
+\begin{remark}[Frames can restore equality's bite]\label{rem:frame-channels}
+Two channels. \emph{(i)} Symmetry or euclideanness collapses increasing to
+constant domains (cf.\ Yang~\cite{Yang2025}); since equality bites over $\CD$
+(Theorem~\ref{thm:cd-undec}) but not $\ID$ (Theorem~\ref{thm:id-dec}), a symmetric
+frame may make $\EBBE{+}{\eq}$ undecidable even though it is decidable over $K$.
+\emph{(ii)} Transitivity supplies an infinite-depth second dimension, so even
+$\EB$-style fragments may lose the FMP over $K4,S4$; Wang's $\EB/S5$
+undecidability~\cite{PadmanabhaRW2018,WangY2017} is the extreme of (i). The full
+map over $K4,S4$ and linear frames is open.
+\end{remark}
+
+%=======================================================================
+\section{Conclusion}\label{sec:concl}
+%=======================================================================
+Bundling makes the domain a decidable dimension: over constant domains the
+relational fragments $\BEo,\EBBE$ are decidable
+(Theorem~\ref{thm:cd-baseline}), settling the cells ML23 left open, and the reason
+is structural --- a bundled fragment cannot define a grid on its domain
+(Theorem~\ref{thm:gridfree}). Enriching to the full first-order signature is then
+criterion-governed and domain-sensitive: constants are inert; equality bites
+exactly over constant domains, where a grid cannot hide; functions flatten the map
+everywhere. The main results are stated at the level of complete proof outlines
+matched to existing techniques (JP's skolem-forest and atoms; the
+Wolter--Zakharyaschev quasimodel; Wang's bundled bisimulation) and supported by a
+machine-checked model checker; what remains is referee-level formalization and
+tight complexity, together with the map over $K4,S4$ and linear frames, where
+frame symmetry may restore equality's bite (Remark~\ref{rem:frame-channels}).
+
+\bibliographystyle{plain}
+\bibliography{bundled-full-language}
+\end{document}
