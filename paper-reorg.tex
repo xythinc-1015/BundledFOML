@@ -106,8 +106,9 @@ bundled fragment, and are neutralized three separate ways
 makes $\BEo$ and $\EBBE$ undecidable (Theorem~\ref{thm:cd-undec}); over $\ID$ it
 changes nothing (Theorems~\ref{thm:id-dec},~\ref{thm:T3}). The dividing line is
 domain-hiding.
-\item \textbf{Functions (Section~\ref{sec:fun})} are undecidable everywhere under
-the closed convention (Theorem~\ref{thm:fun-undec}).
+\item \textbf{Functions (Section~\ref{sec:fun})} are undecidable everywhere ---
+for every bundled fragment, over both semantics --- under the closed convention
+(Theorem~\ref{thm:fun-undec}).
 \item \textbf{A limitative theorem (Section~\ref{sec:gridfree}).} A bundled
 bisimulation shows no bundled fragment can define a grid on its domain, uniformly
 explaining why the constant-domain baseline is decidable and why the standard
@@ -580,7 +581,8 @@ $\EBBE{+}{\eq}$. This settles, in the equality language, the two cells
 $\BEo/\CD,\EBBE/\CD$ that the relational baseline left open.
 \end{theorem}
 \begin{proof}[Proof]
-We reduce from the domino problem, which is undecidable: given tiles
+We reduce from the domino problem, which is
+undecidable~\cite{Berger1966,Robinson1971}: given tiles
 $\mathcal T$ with horizontal/vertical compatibilities $H_c,V_c$, decide whether
 $\mathcal T$ tiles $\Nat^2$. Over $\CD$, encode a right-successor $H$, an
 up-successor $V$, and monadic tile predicates $T_s$ by the $\BEo{+}{\eq}$ sentence
@@ -731,35 +733,156 @@ are over $\CD$, both from ``open'' to undecidable.}
 %=======================================================================
 \section{Functions: the full first-order language}\label{sec:fun}
 %=======================================================================
-Function symbols under the closed convention are a sledgehammer: even the mildest
-domain-traversing fragments become undecidable over both semantics.
-\begin{lemma}[Colouring collapses $\forall x\Dia$]\label{lem:col}
-With a rigid colouring $\col:D\to D$ and rigid tile constants
-$\tau_0,\dots,\tau_k$ encoding tiles by $\col(x)\eq\tau_i$, the tiling matrix is
-world-independent, and for rigid quantifier-free $M$,
-$\forall x\,\Dia\,M(x)\equiv(\exists\text{ successor})\wedge\forall
-x\!\in\!\dom(w)\,M(x)$. Thus even the weak universal $\forall x\Dia$ available to
-$\EB$ collapses to a genuine bounded universal.
+Function symbols under the closed convention are a sledgehammer: \emph{every}
+bundled fragment becomes undecidable, over both semantics. The reason can be
+stated in advance. A tiling reduction needs \emph{total} successor operations,
+their \emph{coherence}, and a domain the checks cannot escape. A function symbol
+delivers all three semantically: $h^{\mathcal M}$ is a genuine total function,
+closed on every local domain (Convention~\ref{conv:ext}). What every relational
+encoding must fight for --- and what equality could force only over $\CD$
+(Theorem~\ref{thm:cd-undec}) --- comes for free.
+
+We first record that, once the matrix is rigid, \emph{every} bundle can traverse
+a domain; this generalizes the colouring collapse and is what carries the
+theorem to the fragments without $\BEo$, such as $\EB$ and $\LBF$.
+
+\begin{lemma}[Rigid matrices make every bundle universal]\label{lem:col}
+Call a quantifier-free $M(x)$ \emph{rigid} if each of its atoms is an equality
+between terms over rigid function symbols and constants; the truth value of
+$M(x)$ under $x\mapsto d$ is then the same at every world. For
+$\Theta\in\{\AB,\EB,\BAo,\BEo\}$ let $\mathcal U_\Theta x$ be the universal form
+of the bundle --- $\forall x\Box$, $\forall x\Dia$, $\Box\forall x$,
+$\Dia\forall x$ respectively (the bundle itself or its dual, so
+$\mathcal U_\Theta x\,M\in\Lang{\{\Theta\}}$). Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item if $\mathcal M,w_0,g\models\Dia\top\wedge\mathcal U_\Theta x\,M(x)$, there
+is a world $u$ --- $u=w_0$ for $\AB,\EB$; some $R$-successor $u$ of $w_0$ for
+$\BAo,\BEo$ --- such that $M(d)$ holds (world-independently) of every
+$d\in\dom(u)$;
+\item conversely, $\Dia\top\wedge\mathcal U_\Theta x\,M(x)$ holds for all four
+$\Theta$ at once at any world with a successor in any model in which $M(d)$
+holds of every $d\in D$.
+\end{enumerate}
 \end{lemma}
-\begin{proof}[Proof idea]
-Rigidity of $\col,h,v,\tau_i$ makes $M$ world-independent, so $\Dia M(x)\equiv
-M(x)\wedge(\exists\text{ successor})$. Functions supply the rigidity that the
-relational language lacks.
+\begin{proof}
+Rigidity: a term over rigid symbols has a world-independent value, equality is
+world-independent identity of values, and Boolean connectives preserve
+world-independence. (i) Case $\forall x\Box M$: for $d\in\dom(w_0)$, $\Box M(d)$
+holds at $w_0$, and $\Dia\top$ supplies a successor at which $M(d)$ is then
+true, hence true outright; take $u=w_0$. Case $\forall x\Dia M$: each
+$d\in\dom(w_0)$ has a successor witnessing $M(d)$, hence $M(d)$ outright;
+$u=w_0$. Case $\Box\forall x\,M$: $\Dia\top$ supplies a successor $u$, at which
+every $d\in\dom(u)$ satisfies $M(d)$. Case $\Dia\forall x\,M$: the diamond
+supplies such a $u$ itself. (ii) At a world with a successor, all four
+quantifications range over elements of $D$, where $M$ holds.
 \end{proof}
-\begin{theorem}\label{thm:fun-undec}
-Under the closed convention, $\EB$ and $\LBF$ over the full first-order signature
-(two unary successor functions, colouring, constants, equality) are undecidable
-over both $\ID$ and $\CD$.
+
+\begin{theorem}[Functions with equality: undecidable everywhere]\label{thm:fun-undec}
+Under the closed convention, for every bundled fragment $\Lang{C}$ with
+$C\neq\varnothing$, and likewise for $\LBF$, satisfiability with unary function
+symbols and equality is undecidable over both $\ID$ and $\CD$. Two functions
+$h,v$ and monadic tile predicates suffice when $\BEo\in C$; in general a third
+(colouring) function and tile constants are used.
 \end{theorem}
-\begin{proof}[Proof idea]
-Encode $\Nat^2$ tiling by the classical $\forall^*$ sentence over two commuting
-unary functions $h,v$ (with $h(v(x))\eq v(h(x))$ and tile-compatibility), so that
-$f(i,j):=$ the tile of $h^i(v^j(c))$ is a tiling exactly when the sentence is
-satisfiable. Under the closed convention each $\forall x$ ranges over
-$(\dom(w),h,v,\col)$, and Lemma~\ref{lem:col} delivers this universal even for
-$\EB$; two worlds and $\Dia\top$ suffice. Unlike the $\Dia\forall$ of the equality
-axis, functions make the matrix rigid and global, so the model cannot hide.
+\begin{proof}
+We reduce from the $\Nat^2$ domino problem~\cite{Berger1966,Robinson1971}: given
+a finite tile set $\mathcal T$ with horizontal and vertical compatibility
+relations $H_c,V_c\subseteq\mathcal T^2$, decide whether some
+$\tau:\Nat^2\to\mathcal T$ has $(\tau(i,j),\tau(i{+}1,j))\in H_c$ and
+$(\tau(i,j),\tau(i,j{+}1))\in V_c$ throughout. Fix unary function symbols $h$
+(right) and $v$ (up).
+
+\emph{Encoding for $\BEo\in C$ (tile predicates).} With
+$\Hcp(a,b):=\bigvee_{(s,t)\in H_c}(T_s a\wedge T_t b)$ and $\Vcp(a,b)$ its
+vertical analogue, let
+\[
+\Phi_{\mathcal T}\ :=\ \Dia\forall x\Big[\;
+\underbrace{\textstyle\bigvee_s T_sx\wedge\bigwedge_{s\neq t}\neg(T_sx\wedge T_tx)}_{\text{partition}}
+\;\wedge\; h(v(x))\eq v(h(x))
+\;\wedge\; \Hcp(x,h(x))
+\;\wedge\; \Vcp(x,v(x))\;\Big],
+\]
+a \emph{single} occurrence of the dual bundle $\Dia\forall$ over a
+quantifier-free matrix. That the whole matrix sits under one $\Dia\forall$ is
+essential, not cosmetic: splitting it into several $\Dia\forall$-conjuncts is
+unsound, because each diamond may choose a \emph{different} witness world
+carrying a different interpretation of the non-rigid $T_s$ --- at a witness
+where every element carries every tile, $\Hcp$ is trivially satisfied for any
+non-empty $H_c$. (A finite-model search confirms this: the split variant is
+satisfiable for a non-tileable instance; see the Status note.)
+
+\emph{Encoding for general $C$ (rigid colouring).} Pick any $\Theta\in C$.
+Encode the tile of $x$ by a rigid colouring: with tile constants
+$\tau_s$ ($s\in\mathcal T$), a unary function symbol $\col$, and
+$\Hcp^{\col}(a,b):=\bigvee_{(s,t)\in H_c}(\col(a)\eq\tau_s\wedge\col(b)\eq\tau_t)$,
+let $M(x)$ be the rigid quantifier-free matrix
+\begin{align*}
+M(x)\ &:=\ \textstyle\bigvee_s \col(x)\eq\tau_s
+\;\wedge\; h(v(x))\eq v(h(x))
+\;\wedge\; \Hcp^{\col}(x,h(x))
+\;\wedge\; \Vcp^{\col}(x,v(x)),\\
+\Psi_{\mathcal T}\ &:=\ \Dia\top\ \wedge\ \textstyle\bigwedge_{s<t}\neg(\tau_s\eq\tau_t)\ \wedge\ \mathcal U_\Theta x\,M(x).
+\end{align*}
+
+\emph{Soundness.} Let $\tau$ tile $\Nat^2$. One model serves both encodings, all
+four bundles and both semantics: a single reflexive world $w$ with
+$\dom(w)=D=\Nat^2$; $h(i,j)=(i{+}1,j)$ and $v(i,j)=(i,j{+}1)$ --- total, closed
+and commuting; $T_s:=\tau^{-1}(s)$; $\col(i,j):=(\tau(i,j),0)$ and
+$\tau_s:=(s,0)$, pairwise distinct. Every matrix conjunct holds of every
+element, and $w$ is its own successor, so $\Phi_{\mathcal T}$ and
+$\Psi_{\mathcal T}$ hold by Lemma~\ref{lem:col}(ii). A constant local domain is
+in particular increasing, so this is simultaneously a $\CD$- and an
+$\ID$-model. (Over $K$, an irreflexive two-point chain with the same data works
+as well.)
+
+\emph{Completeness.} Suppose $\mathcal M,w_0,g\models\Phi_{\mathcal T}$. The
+diamond yields $w_1$ with $w_0Rw_1$ and the matrix true of every
+$d\in S:=\dom(w_1)\neq\varnothing$. By the closed convention
+$H:=h^{\mathcal M}$ and $V:=v^{\mathcal M}$ restrict to total functions
+$S\to S$ --- totality and functionality are \emph{semantic gifts, not encoded
+properties} --- and the confluence conjunct, being genuine identity, gives
+$H(V(a))=V(H(a))$ for every $a\in S$; closure keeps all iterates inside $S$. Fix
+$c_0\in S$ and set $\gamma(i,j):=H^i(V^j(c_0))\in S$. The partition conjunct
+assigns each $a\in S$ a unique tile $t(a)$; set $\tau(i,j):=t(\gamma(i,j))$.
+Then $\gamma(i{+}1,j)=H(\gamma(i,j))$ by definition, and
+$\gamma(i,j{+}1)=V(\gamma(i,j))$ because commutation moves $V$ past $H^i$; so
+$\Hcp(\gamma(i,j),H(\gamma(i,j)))$ together with uniqueness of tiles forces
+$(\tau(i,j),\tau(i{+}1,j))\in H_c$, and $\Vcp$ likewise forces
+$(\tau(i,j),\tau(i,j{+}1))\in V_c$. Thus $\tau$ tiles $\Nat^2$. Note what was
+\emph{not} needed: no rigidification scaffolding, no injectivity, no
+predecessor-free origin --- and only the single world $w_1$ of $\mathcal M$ was
+inspected.
+
+For $\Psi_{\mathcal T}$, Lemma~\ref{lem:col}(i) yields a world $u$ with $M(d)$
+true of every $d\in S:=\dom(u)$. The distinctness conjuncts are rigid, hence
+hold outright. Each $a\in S$ has at least one $s$ with $\col(a)\eq\tau_s$ (the
+disjunction) and at most one (two would give $\tau_s\eq\tau_t$ by transitivity
+of identity, against distinctness) --- under either constant reading of
+Convention~\ref{conv:ext}. So $a\mapsto s(a)$ replaces the partition, and the
+extraction above goes through verbatim with $t:=s(\cdot)$.
+
+\emph{Both semantics, and why nothing hides.} Over $\CD$, $S=D$. Over $\ID$ the
+reduction is immune to the domain-hiding that defeats equality
+(Proposition~\ref{prop:hiding}), for a structural reason: closure traps the grid
+inside the one inspected domain --- $H(a),V(a)\in S$ for $a\in S$, so $S$
+already contains every cell $\gamma(i,j)$, and no successor world can be
+delegated an offending edge that the checked world does not itself contain.
+Hence over either semantics $\Phi_{\mathcal T}$ (resp.\ $\Psi_{\mathcal T}$) is
+satisfiable iff $\mathcal T$ tiles $\Nat^2$, and satisfiability is undecidable.
 \end{proof}
+
+\begin{remark}[Why functions beat equality]\label{rem:fun-vs-eq}
+Compare Theorem~\ref{thm:cd-undec}: there the successors $H,V$ are
+\emph{relations}, so functionality and confluence must be imposed by equality
+gadgets spread over several $\Dia\forall$-blocks, which must in turn be glued to
+a single structure by the rigidity scaffolding $\rho$ --- the one non-routine
+ingredient of that proof --- and the whole mechanism works only where nothing
+hides ($\CD$). Here totality, functionality and closure come with the semantics
+of the function symbol, the matrix sits under a \emph{single} bundle so there is
+nothing to glue, and closure defeats hiding --- which is why functions, unlike
+equality, bite over $\ID$ as well.
+\end{remark}
+
 \begin{proposition}[Leaky functions may be tame]\label{prop:fun-leaky}
 Under the leaky convention the reduction needs $\dom(w)$ closed under $h,v$ --- a
 same-domain $\forall x\exists z(z\eq h(x))$ that $\EB,\LBF$ cannot express --- so
@@ -769,11 +892,18 @@ over $\ID$ with leaky functions they plausibly remain decidable.
 A single unary function encodes no $2$D grid; two unary functions (or one binary)
 suffice.
 \end{proposition}
-\noindent\emph{Status.} Theorem~\ref{thm:fun-undec} is the paper's most robust
-undecidability result (a standard $\forall^*$-with-functions reduction); the
-colouring collapse of Lemma~\ref{lem:col} is what carries it down to $\EB$.
-Proposition~\ref{prop:fun-leaky} is a conjecture pinning the result to the closed
-convention. Details in \texttt{functions-full-FO-analysis.md}.
+\noindent\emph{Status.} Proved in full above; unlike
+Theorem~\ref{thm:cd-undec}, no scaffolding or coherence lemma is deferred,
+because totality, functionality and coherence of the grid are supplied by the
+semantics of function symbols rather than encoded. The encoding is
+stress-tested by machine over multi-world models with world-dependent tile
+valuations (\texttt{verification/functions\_undec\_encoding\_check2.py}): the
+single-matrix and colouring forms reject the non-tileable probe instances and
+accept the tileable ones, for all four bundle-universals, and the same search
+exhibits the unsoundness of the split $\Dia\forall$-variant, which an earlier
+single-world checker could not see. Proposition~\ref{prop:fun-leaky} remains a
+conjecture, pinning the theorem to the closed convention; working notes in
+\texttt{functions-undec-rigorous.md} and \texttt{functions-full-FO-analysis.md}.
 
 %=======================================================================
 \section{Why bundling blocks undecidability: domain-grid freeness}\label{sec:gridfree}
@@ -871,9 +1001,11 @@ and equality procedures here are elementary but not optimized.
 \section{Frame generalization}\label{sec:frames}
 %=======================================================================
 \begin{proposition}[Function undecidability is frame-monotone]\label{prop:fun-frames}
-Theorem~\ref{thm:fun-undec} uses two worlds and $\Dia\top$, so $\EB/\LBF$ with
-functions (closed) is undecidable over any frame class admitting a two-point
-model: reflexive, transitive, symmetric, $S5$, $KD45$.
+The witness model of Theorem~\ref{thm:fun-undec} is a single reflexive world (or
+an irreflexive two-point chain), and its completeness direction inspects one
+world of an arbitrary model, so every bundled fragment with functions (closed)
+is undecidable over any frame class containing such a frame: $K$, reflexive,
+transitive, symmetric, $S5$, $KD45$.
 \end{proposition}
 \begin{remark}[Frames can restore equality's bite]\label{rem:frame-channels}
 Two channels. \emph{(i)} Symmetry or euclideanness collapses increasing to
